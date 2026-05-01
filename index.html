@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Decode the Streets</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f0f10;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .app { width: 360px; max-width: 95%; }
+
+    .progress {
+      height: 6px;
+      background: #2a2a2a;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #4ade80;
+      transition: width 0.4s ease;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: #18181b;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .image {
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .content { padding: 20px; }
+
+    h2 { margin: 0 0 10px; font-size: 20px; }
+
+    p { color: #bbb; font-size: 14px; }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #27272a;
+      color: white;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      color: black;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .feedback { margin-top: 15px; font-size: 14px; }
+
+    .correct { color: #4ade80; }
+    .wrong { color: #f87171; }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="top">
+    <div id="score">Score: 0</div>
+    <div id="streak">🔥 0</div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div class="card">
+    <div class="image" id="image"></div>
+    <div class="content">
+      <h2 id="title"></h2>
+      <p>What’s the story behind this street?</p>
+
+      <input id="answer" placeholder="Your interpretation..." />
+      <button onclick="submitAnswer()">Check</button>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let index = 0;
+let score = 0;
+let streak = 0;
+
+const data = [
+  {
+    title: "Calle de Bordadores",
+    image: "https://i.imgur.com/8Km9tLL.jpg",
+    answers: ["embroider", "cloth", "artisan"],
+    explanation: "Street of embroiderers — artisans crafting garments, often for royalty."
+  },
+  {
+    title: "Calle del Codo",
+    image: "https://i.imgur.com/2nCt3Sbl.jpg",
+    answers: ["bend", "corner", "elbow"],
+    explanation: "Named after its sharp bend — like an elbow."
+  },
+  {
+    title: "Calle de la Pasa",
+    image: "https://i.imgur.com/QlRphfQ.jpg",
+    answers: ["raisin", "grape"],
+    explanation: "A trade street where raisins were sold."
+  }
+];
+
+function loadQuestion() {
+  let q = data[index];
+  document.getElementById("title").innerText = q.title;
+  document.getElementById("image").style.backgroundImage = `url(${q.image})`;
+  document.getElementById("progress").style.width = ((index)/data.length)*100 + "%";
+}
+
+function submitAnswer() {
+  let input = document.getElementById("answer").value.toLowerCase();
+  let feedback = document.getElementById("feedback");
+
+  let correct = data[index].answers.some(a => input.includes(a));
+
+  if (correct) {
+    score++;
+    streak++;
+    feedback.innerHTML = `<span class="correct">✔ Nice catch.</span><br>${data[index].explanation}`;
+  } else {
+    streak = 0;
+    feedback.innerHTML = `<span class="wrong">✖ Not quite.</span><br>${data[index].explanation}`;
+  }
+
+  document.getElementById("score").innerText = "Score: " + score;
+  document.getElementById("streak").innerText = "🔥 " + streak;
+
+  setTimeout(() => {
+    index++;
+    document.getElementById("answer").value = "";
+    document.getElementById("feedback").innerHTML = "";
+
+    if (index >= data.length) {
+      document.querySelector(".card").innerHTML = `
+        <div class="content">
+          <h2>Done ✨</h2>
+          <p>You scored ${score}/${data.length}</p>
+          <p>Streets aren’t labels. They’re stories.</p>
+        </div>`;
+      return;
+    }
+
+    loadQuestion();
+  }, 2000);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
